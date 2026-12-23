@@ -1,0 +1,40 @@
+name: 매일 수집하고 사이트 갱신
+on:
+  schedule:
+    - cron: '17 23 * * *'   # 한국시간 매일 오전 8시 17분 (표기는 UTC)
+  workflow_dispatch:         # Actions 화면의 Run workflow 버튼
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: site
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: 수집
+        run: node scripts/collect.mjs
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          NAVER_CLIENT_ID: ${{ secrets.NAVER_CLIENT_ID }}
+          NAVER_CLIENT_SECRET: ${{ secrets.NAVER_CLIENT_SECRET }}
+      - name: 저장
+        run: |
+          git config user.name news-bot
+          git config user.email news-bot@users.noreply.github.com
+          git add data/feed.json
+          git diff --cached --quiet || git commit -m "새 소식 갱신"
+          git push
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: .
+      - id: deploy
+        uses: actions/deploy-pages@v4
