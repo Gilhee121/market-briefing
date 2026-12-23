@@ -1,1 +1,9 @@
-{"collectedAt":null,"news":[],"videos":null,"errors":[]}
+{
+ "collectedAt": "2026-12-23T23:40:04.211Z",
+ "news": [],
+ "videos": null,
+ "errors": [
+  "YOUTUBE_API_KEY가 없어 영상을 건너뜀",
+  "네이버 키가 없어 뉴스를 건너뜀"
+ ]
+}
